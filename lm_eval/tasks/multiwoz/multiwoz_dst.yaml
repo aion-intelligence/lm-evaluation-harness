@@ -1,0 +1,51 @@
+task: multiwoz_dst
+task_alias: MultiWOZ-DST
+tag:
+  - dialogue
+  - dst
+  - intent_tracking
+description: >-
+  You are a dialogue state tracker for the MultiWOZ task-oriented dialogue system.
+  Given a conversation between a user and a system, predict the user's current belief state
+  as a JSON object with keys "active_intent" and "slot_values".
+  Domains: hotel, restaurant, attraction, taxi, train, hospital, police.
+  Intents: find_<domain>, book_<domain>, or NONE.
+  Slots: <domain>-<slot> (e.g. restaurant-area, hotel-pricerange, train-day).
+
+dataset_path: pfb30/multi_woz_v22
+dataset_name: null
+dataset_kwargs: null
+custom_dataset: !function utils.load_multiwoz_dataset
+
+output_type: generate_until
+training_split: train
+validation_split: validation
+test_split: test
+fewshot_split: train
+
+process_docs: !function utils.process_docs_dst
+doc_to_text: "{{context}}\nBelief State:"
+doc_to_target: " {{target}}"
+
+generation_kwargs:
+  until:
+    - "\n\n"
+    - "USER:"
+    - "SYSTEM:"
+  max_gen_toks: 256
+  do_sample: false
+  temperature: 0.0
+
+metric_list:
+  - metric: joint_goal_accuracy
+    aggregation: mean
+    higher_is_better: true
+  - metric: exact_match
+    aggregation: mean
+    higher_is_better: true
+
+num_fewshot: 0
+repeats: 1
+
+metadata:
+  version: 1.0
