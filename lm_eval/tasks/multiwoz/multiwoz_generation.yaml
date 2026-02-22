@@ -1,0 +1,49 @@
+task: multiwoz_generation
+task_alias: MultiWOZ-Gen
+tag:
+  - dialogue
+  - generation
+description: >-
+  You are a helpful task-oriented dialogue system assistant.
+  Given a conversation history between a user and a system about tasks such as
+  booking hotels, restaurants, trains, taxis, or finding attractions,
+  generate an appropriate and helpful system response.
+
+dataset_path: pfb30/multi_woz_v22
+dataset_name: null
+dataset_kwargs: null
+custom_dataset: !function utils.load_multiwoz_dataset
+
+output_type: generate_until
+training_split: train
+validation_split: validation
+test_split: test
+fewshot_split: train
+
+process_docs: !function utils.process_docs_generation
+doc_to_text: "{{context}}\nSYSTEM:"
+doc_to_target: " {{target}}"
+process_results: !function utils.process_results_generation
+
+generation_kwargs:
+  until:
+    - "\n\nUSER:"
+    - "\nUSER:"
+    - "\n\n"
+  max_gen_toks: 256
+  do_sample: false
+  temperature: 0.0
+
+metric_list:
+  - metric: bleu
+    aggregation: nanmean
+    higher_is_better: true
+  - metric: rougeL
+    aggregation: nanmean
+    higher_is_better: true
+
+num_fewshot: 0
+repeats: 1
+
+metadata:
+  version: 1.0
