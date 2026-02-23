@@ -48,3 +48,4 @@ examples/wandb/
 
 #uv
 uv.lock
+eval_results/

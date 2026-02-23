@@ -1,0 +1,45 @@
+task: mslr2022_cochrane
+task_alias: MSLR2022-Cochrane
+tag:
+  - summarization
+  - medical
+  - generation
+description: >-
+  Synthesize the following medical study abstracts into a concise literature
+  review conclusion. Summarize the evidence from multiple studies into a single
+  coherent conclusion.
+
+custom_dataset: !function utils.load_mslr2022_dataset
+dataset_kwargs:
+  config_name: cochrane
+output_type: generate_until
+test_split: validation
+num_fewshot: 0
+
+process_docs: !function utils.process_docs_cochrane
+doc_to_text: "{{input_sources}}\n\nConclusion:"
+doc_to_target: " {{target}}"
+process_results: !function utils.process_results
+
+generation_kwargs:
+  until:
+    - "\n\n\n"
+  max_gen_toks: 512
+  do_sample: false
+
+metric_list:
+  - metric: rouge1
+    aggregation: nanmean
+    higher_is_better: true
+  - metric: rouge2
+    aggregation: nanmean
+    higher_is_better: true
+  - metric: rougeL
+    aggregation: nanmean
+    higher_is_better: true
+  - metric: bleu
+    aggregation: nanmean
+    higher_is_better: true
+
+metadata:
+  version: 1.0
